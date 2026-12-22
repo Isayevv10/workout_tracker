@@ -20,3 +20,22 @@ jobs:
           context: .
           push: true
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/workout-tracker-api:latest
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ansible ilə deploy
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SERVER_IP: ${{ secrets.SERVER_IP }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          MYSQL_ROOT_PASSWORD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
+          ANSIBLE_HOST_KEY_CHECKING: "False"
+        run: |
+          pipx install ansible-core
+          printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' > key
+          chmod 600 key
+          ansible-playbook -i "$SERVER_IP," -u root --private-key key infra/ansible/playbook.yml

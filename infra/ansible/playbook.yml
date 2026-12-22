@@ -1,0 +1,36 @@
+- hosts: all
+  tasks:
+    - name: Docker quraşdır
+      apt:
+        name: [docker.io, docker-compose-v2]
+        update_cache: true
+        lock_timeout: 300
+
+    - name: Qovluq yarat
+      file:
+        path: /opt/workout-tracker
+        state: directory
+
+    - name: Compose faylını köçür
+      copy:
+        src: docker-compose.yml
+        dest: /opt/workout-tracker/docker-compose.yml
+
+    - name: .env yarat
+      copy:
+        dest: /opt/workout-tracker/.env
+        mode: "0600"
+        content: |
+          JWT_SECRET={{ lookup('env', 'JWT_SECRET') }}
+          MYSQL_ROOT_PASSWORD={{ lookup('env', 'MYSQL_ROOT_PASSWORD') }}
+      no_log: true
+
+    - name: Image-ləri yüklə
+      command: docker compose pull
+      args:
+        chdir: /opt/workout-tracker
+
+    - name: Konteynerləri işə sal
+      command: docker compose up -d
+      args:
+        chdir: /opt/workout-tracker
