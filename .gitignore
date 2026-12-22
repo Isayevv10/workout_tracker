@@ -16,3 +16,8 @@ npm-debug.log*
 *.swp
 *.swo
 dist
+
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
